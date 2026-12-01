@@ -1,86 +1,99 @@
 # Hamilton Service Booking System
 
-A full-stack booking system starter with a .NET 8 Web API, Entity Framework Core, SQL Server LocalDB, JWT authentication, and a React/TypeScript/Vite frontend.
+A full-stack web application for discovering local services and booking appointments. Customers can manage their bookings, while administrators manage the service catalogue and oversee appointments.
 
-## Requirements
+## What it is
+
+Hamilton Service Booking System brings a React single-page application together with an ASP.NET Core REST API and a SQL Server database. It demonstrates an end-to-end booking workflow, including authentication, role-based access, data validation, and protection against duplicate appointment slots.
+
+## Features
+
+- **Customer accounts:** Register and log in with JWT-based authentication.
+- **Role-based access:** Separate customer and administrator capabilities; new registrations receive the Customer role.
+- **Service directory:** Browse available services, descriptions, prices, and durations.
+- **Appointment booking:** Select a service, date, and start time, and add optional notes.
+- **Booking management:** View upcoming appointments and cancel eligible bookings.
+- **Admin dashboard:** Review bookings and customers, manage services, and update booking status.
+- **Booking safeguards:** Reject past appointment times and prevent two active bookings from reserving the same date and start time.
+- **API documentation:** Explore endpoints through Swagger UI.
+
+## Tech stack
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Axios, React Router |
+| Backend | C#, .NET 8, ASP.NET Core Web API |
+| Data access | Entity Framework Core |
+| Database | Microsoft SQL Server (SQL Server Express LocalDB by default) |
+| Authentication | JWT bearer authentication and role-based authorization |
+
+## Run locally
+
+### Prerequisites
 
 - .NET 8 SDK
 - Node.js 20+ and npm
-- SQL Server Express LocalDB (Windows)
+- SQL Server Express LocalDB on Windows, or another SQL Server instance
 
-## Backend
+### 1. Start the backend API
 
-From `backend/HamBooking.Api`:
+From the repository root, open a PowerShell terminal:
 
 ```powershell
+Set-Location .\backend\HamBooking.Api
 dotnet restore
 $env:Jwt__Key = "replace-with-a-random-secret-at-least-32-characters-long"
 $env:Admin__Email = "admin@example.com"
 $env:Admin__Password = "change-this-admin-password"
-dotnet run
+dotnet run --urls http://localhost:5000
 ```
 
-The API creates the database schema on startup. It connects to `(localdb)\MSSQLLocalDB` by default; override `ConnectionStrings__DefaultConnection` for another SQL Server. Administrator credentials are bootstrapped only when both `Admin__Email` and `Admin__Password` are configured. New registrations always receive the Customer role. Browse `/swagger` for the API.
+The API creates the database schema on startup. By default, it connects to `(localdb)\MSSQLLocalDB`. To use another SQL Server, set `ConnectionStrings__DefaultConnection` to its connection string before starting the API.
 
-The sample JWT signing key in `appsettings.json` is for local development only. Always set `Jwt__Key` to a secure secret outside local development. Do not commit credentials.
+The administrator account is bootstrapped only when both `Admin__Email` and `Admin__Password` are set. Keep local credentials private, use a unique JWT key of at least 32 bytes, and never commit real secrets.
 
-## Frontend
+- API: <http://localhost:5000>
+- Swagger UI: <http://localhost:5000/swagger>
 
-From `frontend`:
+### 2. Start the frontend
+
+Open a second PowerShell terminal from the repository root:
 
 ```powershell
+Set-Location .\frontend
 npm.cmd install
 npm.cmd run dev
 ```
 
-The Vite development server proxies `/api` requests to `http://localhost:5000`. If the API uses another address, set `VITE_API_URL` to its base URL (for example `https://localhost:7001/api`). The frontend is available at `http://localhost:5173`.
+The Vite development server is available at <http://localhost:5173> and proxies `/api` requests to the backend at `http://localhost:5000`. If your API runs elsewhere, set `VITE_API_URL` to its API base URL (for example, `https://localhost:7001/api`). In non-PowerShell terminals, use `npm` instead of `npm.cmd`.
 
-## Project layout
+## Screenshots
 
-### Backend files
+Add screenshots to `docs/screenshots/` and replace these placeholders before publishing:
 
-- `backend/HamBooking.Api/HamBooking.Api.csproj` — .NET 8 target framework and EF Core, SQL Server, JWT, and Swagger dependencies.
-- `backend/HamBooking.Api/Program.cs` — dependency registration, LocalDB schema initialization, middleware, CORS, authentication, and Swagger setup.
-- `backend/HamBooking.Api/appsettings.json` — default SQL Server and development JWT configuration.
-- `backend/HamBooking.Api/Models/Entities.cs` — user, service, booking, and role/status definitions.
-- `backend/HamBooking.Api/Data/AppDbContext.cs` — EF Core entity configuration and database indexes.
-- `backend/HamBooking.Api/Data/AdminBootstrapper.cs` — optional environment-configured initial administrator.
-- `backend/HamBooking.Api/Security/PasswordHasher.cs` — salted PBKDF2 password hashing and verification.
-- `backend/HamBooking.Api/Contracts/ApiContracts.cs` — validated API input and response records.
-- `backend/HamBooking.Api/Controllers/AuthController.cs` — customer registration and JWT login.
-- `backend/HamBooking.Api/Controllers/UsersController.cs` — administrator-only user listing and deletion.
-- `backend/HamBooking.Api/Controllers/ServicesController.cs` — public service listing and administrator CRUD.
-- `backend/HamBooking.Api/Controllers/BookingsController.cs` — booking CRUD, ownership rules, past-date checks, and duplicate-slot protection.
+### Service browsing and booking
 
-### Root and generated files
+![Placeholder for the service directory and booking form](docs/screenshots/service-booking.png)
 
-- `.gitignore` — excludes .NET and Node build output, installed packages, local environment files, and development settings.
-- `frontend/package-lock.json` — pins the frontend dependency tree for repeatable installs.
+### Customer dashboard
 
-### Frontend files
+![Placeholder for the customer dashboard and bookings](docs/screenshots/customer-dashboard.png)
 
-- `frontend/package.json` — frontend dependencies and npm scripts.
-- `frontend/index.html` — Vite HTML entry point.
-- `frontend/vite.config.ts` — React plugin and backend API proxy.
-- `frontend/tsconfig.json` — strict TypeScript configuration for the browser app.
-- `frontend/tailwind.config.js`, `frontend/postcss.config.js` — Tailwind and PostCSS configuration.
-- `frontend/src/main.tsx` — React root and global CSS entry point.
-- `frontend/src/App.tsx` — routes, shared navigation, and access guards.
-- `frontend/src/types.ts` — frontend API entity types.
-- `frontend/src/api.ts` — Axios client and API calls.
-- `frontend/src/auth.tsx` — JWT persistence and authentication context.
-- `frontend/src/date.ts` — local calendar date formatting for Hamilton service dates.
-- `frontend/src/styles.css` — Tailwind layers and shared responsive styling.
-- `frontend/src/components/Layout.tsx` — application shell and navigation.
-- `frontend/src/pages/AuthPages.tsx` — login and registration pages.
-- `frontend/src/pages/Dashboard.tsx` — customer landing page.
-- `frontend/src/pages/Services.tsx` — service directory and booking form.
-- `frontend/src/pages/MyBookings.tsx` — customer booking list and cancellation.
-- `frontend/src/pages/AdminDashboard.tsx` — administrator overview and management links/data.
+### Admin dashboard
 
-## Notes
+![Placeholder for the administrator dashboard](docs/screenshots/admin-dashboard.png)
 
-- Bookings use a unique index on booking date and start time, so concurrent requests cannot reserve the same slot. A conflict is returned as HTTP 409.
-- Booking date/time are interpreted as local service times; configure the database/application host timezone consistently with Hamilton.
-- Schema creation currently uses `EnsureCreated` for a simple starter. Use EF Core migrations for production schema evolution.
-- For production, use HTTPS, a managed secret store, database migrations, email verification, refresh-token/session revocation, stronger booking duration-overlap rules, and operational logging.
+## What I learned
+
+- Building and connecting a typed React frontend to a REST API.
+- Designing ASP.NET Core endpoints and request/response contracts.
+- Modeling relational data with EF Core and enforcing booking rules at the database level.
+- Implementing JWT authentication and role-based authorization across frontend and backend.
+- Handling asynchronous form submissions, API errors, and date/time values in a user-facing workflow.
+- Managing local configuration safely and documenting a repeatable development setup.
+
+## Engineering notes
+
+- An active booking is unique by date and start time, so concurrent duplicate requests are rejected by a database constraint.
+- Booking date and time are treated as local service times; keep the application and database host time zones consistent with the service location.
+- The starter initializes the schema with EF Core `EnsureCreated`. A production deployment should use migrations and add operational safeguards such as HTTPS, managed secrets, and structured logging.
