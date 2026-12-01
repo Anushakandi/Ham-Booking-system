@@ -1,0 +1,30 @@
+# .NET
+**/bin/
+**/obj/
+.vs/
+**/*.user
+**/*.suo
+**/TestResults/
+**/artifacts/
+**/publish/
+
+# Node.js
+**/node_modules/
+**/dist/
+**/coverage/
+**/.vite/
+**/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local configuration and secrets
+**/.env
+**/.env.*
+!**/.env.example
+backend/HamBooking.Api/appsettings.Development.json
+backend/HamBooking.Api/appsettings.Local.json
+**/appsettings.*.local.json
+
+# IDE
+.idea/
